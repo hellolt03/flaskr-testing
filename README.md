@@ -2,10 +2,6 @@
 
 对一个 Flask 博客应用完成完整的测试工程闭环：**逆向需求规格 → 设计 37 条用例 → pytest 自动化实现 → 缺陷记录 → 覆盖率度量**。
 
-![tests](https://github.com/USERNAME/REPO/actions/workflows/test.yml/badge.svg)
-
-> 徽章地址里的 `USERNAME/REPO` 推送后替换成你自己的仓库路径。
-
 ---
 
 ## 项目介绍
