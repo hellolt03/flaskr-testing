@@ -23,7 +23,7 @@
 ## 目录结构
 
 ```
-flaskr-tutorial/
+flaskr-testing/
 ├── flaskr/                     被测应用
 │   ├── __init__.py             应用工厂
 │   ├── auth.py                 注册 / 登录 / 登出
