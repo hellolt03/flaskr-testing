@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/create"
+method: POST
+body:
+  type: urlencoded
+  content:
+    title: postman test title
+    body: postman body
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("发帖成功并跳回首页", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.text()).to.include("postman test title");
+      });
+    language: text/javascript
+  - type: beforeRequest
+    code: |
+      pm.environment.set("postTitle", "should-not-exist-" + Date.now());
+    language: text/javascript
+order: 3327

@@ -1,0 +1,8 @@
+name: flaskr-local
+values:
+  - key: baseUrl
+    value: ''
+  - key: regUser
+    value: ''
+  - key: postTitle
+    value: ''

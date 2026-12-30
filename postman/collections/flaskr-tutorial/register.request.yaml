@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/register"
+method: POST
+body:
+  type: urlencoded
+  content:
+    username: "{{regUser}}"
+    password: test1234
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("注册成功", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.text()).to.not.include("already registered");
+      });
+    language: text/javascript
+  - type: beforeRequest
+    code: |
+      pm.environment.set("regUser", "tester_" + Date.now());
+    language: text/javascript
+order: 2000

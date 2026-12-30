@@ -1,6 +1,8 @@
 # Flaskr 测试实践：从需求规格到 pytest 自动化
 
-对一个 Flask 博客应用完成完整的测试工程闭环：**逆向需求规格 → 设计 37 条用例 → pytest 自动化实现 → 缺陷记录 → 覆盖率度量**。
+![tests](https://github.com/hellolt03/flaskr-testing/actions/workflows/test.yml/badge.svg)
+
+对一个 Flask 博客应用完成完整的测试工程闭环：**逆向需求规格 → 设计 37 条用例 → pytest 自动化实现 → 缺陷记录 → 覆盖率度量**，并在其之上补充 13 条接口自动化用例，接入 GitHub Actions 持续验证。
 
 ---
 
@@ -8,17 +10,17 @@
 
 [Flaskr](https://flask.palletsprojects.com/tutorial/) 是 Flask 官方教程里的示例应用：带用户认证的迷你博客，支持注册、登录、登出、帖子列表、发帖、编辑、删除，约 130 行 Python。
 
-应用代码来自官方教程。**本仓库的主要产出是它之上的测试资产**：需求规格说明书、测试用例设计表、41 个自动化测试函数，以及在测试过程中定位的 5 个缺陷。
+应用代码来自官方教程。**本仓库的主要产出是它之上的测试资产**：需求规格说明书、测试用例设计表、54 个自动化测试函数（41 个单测 + 13 个接口），以及在测试过程中定位的 5 个缺陷。
 
 ## 测试成果
 
 | 指标 | 数值 |
 |---|---|
-| 测试用例 | 37 条（6 个模块） |
-| 自动化测试函数 | 41 个 |
+| 测试用例 | 37 条设计用例（6 个模块）+ 13 条接口用例 |
+| 自动化测试函数 | 54 个（单测层 41 + 接口层 13） |
 | 语句覆盖率 | 100%（163 条语句，0 条未覆盖） |
-| 执行结果 | 38 passed，3 xfailed，0 failed |
-| 全量回归耗时 | 4.29 秒 |
+| 执行结果 | 51 passed，3 xfailed，0 skipped，0 failed |
+| 全量回归耗时 | 4.11 秒（GitHub Actions） |
 
 ## 目录结构
 
@@ -46,7 +48,10 @@ flaskr-testing/
 ├── docs/
 │   ├── 需求规格说明书.md        8 项功能需求、30 条验收标准、12 处需求空白
 │   └── 测试用例设计表.md        37 条用例 + 缺陷记录 + 覆盖率记录
-└── .github/workflows/test.yml  CI：每次 push 自动跑测试
+├── postman/                    Postman 集合（YAML 文本，可版本管理）
+│   ├── collections/flaskr-tutorial/   register / login / create / index
+│   └── environments/flaskr-local.environment.yaml
+└── .github/workflows/test.yml  CI：每次 push 自动起服务并跑全部测试
 ```
 
 ## 快速开始
@@ -55,7 +60,7 @@ Windows（PowerShell）：
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e . pytest coverage
+.\.venv\Scripts\python.exe -m pip install -e . pytest coverage requests
 .\.venv\Scripts\python.exe -m flask --app flaskr init-db
 .\.venv\Scripts\python.exe -m flask --app flaskr run --debug
 ```
@@ -67,7 +72,7 @@ macOS / Linux：
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -e . pytest coverage
+pip install -e . pytest coverage requests
 flask --app flaskr init-db
 flask --app flaskr run --debug
 ```
@@ -95,6 +100,16 @@ flask --app flaskr run --debug
 .\.venv\Scripts\python.exe -m pytest tests/test_api_flaskr.py -v
 ```
 
+## Postman 集合
+
+手工探索层用，位置 `postman/collections/flaskr-tutorial/`，四个请求按顺序执行：`register → login → create → index`。
+
+导入方式：Postman → `Import` → 选择 `postman/collections/flaskr-tutorial` 目录。
+
+环境的 `baseUrl` **初始值是空的**（Postman 不会把本地填的值写进文件，避免把机器相关配置带到仓库里），导入后自己在 `flaskr-local` 环境里填 `http://127.0.0.1:5000`，否则 `{{baseUrl}}` 会被原样发出去。
+
+用 Collection Runner 批量执行，预期 5 条断言全绿。**回归结论以 pytest 为准**——Postman 只能看响应文本，看不到数据库里存了什么。
+
 ## 发现的缺陷
 
 | 编号 | 模块 | 问题 | 严重程度 | 状态 |
@@ -120,6 +135,9 @@ flask --app flaskr run --debug
 
 **4. 需求空白用 xfail 记录。**
 需求没规定的行为（如用户名长度上限）不写成必然失败的用例，而是用 `@pytest.mark.xfail(reason="需求空白 U-01 ...")` 表达"期望如此但当前不满足"。套件保持全绿，同时缺口被永久记录。
+
+**5. 接口层数据可重复、可清理。**
+`test_api_flaskr.py` 每次用 `uuid` 生成唯一用户名与标题，会话结束时按名字精确删除（先删帖子、后删用户），跑多少遍都不污染数据库。CI 上服务不可用会直接判失败、本地则跳过，避免"13 条被跳过"伪装成绿色。
 
 ## 参考
 

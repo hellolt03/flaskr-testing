@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/login"
+method: POST
+body:
+  type: urlencoded
+  content:
+    username: "{{regUser}}"
+    password: test1234
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("登录成功，落在首页", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.text()).to.include("Log Out");
+      });
+    language: text/javascript
+order: 3000

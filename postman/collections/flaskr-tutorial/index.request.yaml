@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("首页已登录", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.text()).to.include("Log Out");
+      });
+      pm.test("包含刚发的帖子", function () {
+          pm.expect(pm.response.text()).to.include("postman test title");
+      });
+    language: text/javascript
+order: 4000
