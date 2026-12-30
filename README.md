@@ -41,7 +41,8 @@ flaskr-testing/
 │   ├── test_blog_edit_delete.py EDT-01 ~ EDT-05、DEL-01 ~ DEL-05
 │   ├── test_factory.py         应用工厂自检
 │   ├── test_register.py        第一条手写用例（保留作起点）
-│   └── test_db_cli.py          CLI 命令自检
+│   ├── test_db_cli.py          CLI 命令自检
+│   └── test_api_flaskr.py      接口自动化（13 条，真实 HTTP + 数据库校验）
 ├── docs/
 │   ├── 需求规格说明书.md        8 项功能需求、30 条验收标准、12 处需求空白
 │   └── 测试用例设计表.md        37 条用例 + 缺陷记录 + 覆盖率记录
@@ -82,6 +83,16 @@ flask --app flaskr run --debug
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests/test_blog_edit_delete.py -k edt02 -v
+```
+
+`tests/test_api_flaskr.py` 的 13 条用例打真实 HTTP，需要另开一个终端先启动服务，否则这 13 条会被**跳过**（skip，不报错）：
+
+```powershell
+# 终端 A
+.\.venv\Scripts\python.exe -m flask --app flaskr run --port 5000
+
+# 终端 B
+.\.venv\Scripts\python.exe -m pytest tests/test_api_flaskr.py -v
 ```
 
 ## 发现的缺陷
