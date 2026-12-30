@@ -41,11 +41,14 @@ def new_title():
 # ---------- 前置与清理 ----------
 @pytest.fixture(scope="session", autouse=True)
 def require_server():
-    """服务没起，整个模块跳过，而不是报一堆连接错误。"""
+    """本地没起服务就跳过；CI 上必须可用，否则判失败——防止"跳过"变成假绿。"""
     try:
         requests.get(BASE_URL + "/", timeout=3)
     except requests.RequestException as exc:
-        pytest.skip(f"flaskr 未启动（{BASE_URL}）：{exc}")
+        msg = f"flaskr 未启动（{BASE_URL}）：{exc}"
+        if os.environ.get("CI"):
+            pytest.fail(msg)
+        pytest.skip(msg)
 
 
 @pytest.fixture(scope="session")
