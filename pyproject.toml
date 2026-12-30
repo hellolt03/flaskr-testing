@@ -11,5 +11,10 @@ dependencies = [
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
+# 显式声明包目录：仓库里还有 postman/、docs/ 等非代码目录，
+# 交给 setuptools 自动发现会报 "Multiple top-level packages discovered"
+[tool.setuptools]
+packages = ["flaskr"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
